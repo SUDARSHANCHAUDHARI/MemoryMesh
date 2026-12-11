@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { MemoryRecord } from '@memorymesh/shared/types';
 
@@ -63,7 +63,10 @@ export class JsonFileStore implements MemoryStore {
 
   private async writeMemories(memories: MemoryRecord[]): Promise<void> {
     await mkdir(dirname(this.filePath), { recursive: true });
-    await writeFile(this.filePath, `${JSON.stringify(memories, null, 2)}\n`, 'utf8');
+    // Write then rename so a crash mid-write cannot truncate the whole store.
+    const tmpPath = `${this.filePath}.${process.pid}.tmp`;
+    await writeFile(tmpPath, `${JSON.stringify(memories, null, 2)}\n`, 'utf8');
+    await rename(tmpPath, this.filePath);
   }
 }
 
