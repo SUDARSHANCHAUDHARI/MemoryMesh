@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 import { defaultStorePath, initMemoryMesh, remember, recall } from '@memorymesh/sdk';
 import { runDoctor } from './doctor.js';
 
@@ -17,7 +17,10 @@ program.command('init').description('Initialize MemoryMesh').action(async () => 
   console.log(`MemoryMesh initialized at ${result.storePath}`);
 });
 
-program.command('remember').argument('<text>').option('-c, --category <category>', 'memory category').action(async (text, opts) => {
+program.command('remember').argument('<text>').addOption(
+  new Option('-c, --category <category>', 'memory category')
+    .choices(['project_fact', 'decision', 'bug_fix', 'failed_attempt', 'preference', 'workflow'])
+).action(async (text, opts) => {
   const options = program.opts<{ store?: string; project: string }>();
   const memory = await remember(text, {
     category: opts.category,
